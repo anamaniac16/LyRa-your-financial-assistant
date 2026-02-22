@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Agentic AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+/* ----------- FIX LIGHT THEME LABELS ----------- */
+
+
+
+
+<style>
+
+    /* -------- THEME BASED CHAT COLORS -------- */
+
+    .darkTitle{
+  color:white !important;
+}
+
+.lightTitle{
+  color:black !important;
+}
+
+
+.lightChatBox{
+  background:#ffffff !important;
+  color:black !important;
+}
+
+.darkChatBox{
+  background:#060d1f !important;
+  color:white !important;
+}
+
+/* Bubbles */
+.lightUserBubble{
+  background:#4cc9f0;
+  color:black;
+}
+
+.lightBotBubble{
+  background:#e9eefc;
+  color:black;
+}
+
+.darkUserBubble{
+  background:#4cc9f0;
+  color:black;
+}
+
+.darkBotBubble{
+  background:#1f2b4d;
+  color:white;
+}
+
+/* Input bar in chat */
+.lightInput{
+  background:#f2f4ff !important;
+  color:black !important;
+}
+
+.darkInput{
+  background:#0d1735 !important;
+  color:white !important;
+}
+
+
+    .chatMsg{
+  margin:10px 0;
+  display:flex;
+}
+
+.userMsg{
+  justify-content:flex-end;
+}
+
+.botMsg{
+  justify-content:flex-start;
+}
+
+.bubble{
+  padding:10px 14px;
+  max-width:70%;
+  border-radius:18px;
+  font-size:14px;
+}
+
+.userBubble{
+  background:#4cc9f0;
+  color:black;
+  border-bottom-right-radius:4px;
+}
+
+.botBubble{
+  background:#1f2b4d;
+  border-bottom-left-radius:4px;
+}
+
+
+body{
+  margin:0;
+  overflow:hidden;
+  font-family: "Segoe UI", Arial, sans-serif;
+  transition:0.3s;
+}
+
+/* Header */
+.header{
+  position:fixed;
+  top:20px;
+  left:20px;
+  right:20px;
+  display:flex;
+  justify-content:space-between;
+  z-index:10;
+  color:white;
+}
+
+.iconBtn{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  border-radius:8px;
+  padding:8px;
+  cursor:pointer;
+  color:white;
+}
+
+.avatar{
+  background:#4cc9f0;
+  border-radius:50%;
+  width:32px;
+  height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.settings{
+  position:fixed;
+  top:70px;
+  right:20px;
+  padding:12px;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  z-index:10;
+
+  background:#081224 !important;
+  border:1px solid #4cc9f0;
+  color:white;
+}
+
+.settings button{
+  background:#0d1735;
+  color:white;
+  border-radius:10px;
+  padding:10px;
+  border:1px solid #4cc9f0;
+  cursor:pointer;
+}
+
+.settings button:hover{
+  background:#4cc9f0;
+  color:black;
+}
+
+
+.hidden{display:none;}
+
+.center{
+  position:relative;
+  z-index:5;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+
+/* ---------- CARDS (CIRCLES) ---------- */
+
+.cards{
+  display:flex;
+  gap:30px;
+  margin-top:30px;
+}
+
+.card{
+  width:170px;
+  height:170px;
+  border-radius:50%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  cursor:pointer;
+
+  background: rgba(8,12,26,0.18);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border:1px solid rgba(255,255,255,0.28);
+
+  box-shadow:
+     0 0 45px rgba(76,201,240,0.28),
+     inset 0 0 10px rgba(0,0,0,0.25);
+
+  transition:.35s ease;
+}
+
+.card:hover{
+  transform:translateY(-10px) scale(1.06);
+  box-shadow:
+    0 0 35px rgba(76,201,240,0.7),
+    0 0 60px rgba(179,136,255,0.5);
+}
+
+
+/* ---------- INPUT BOX ---------- */
+
+.inputBox{
+  display:flex;
+  margin-top:40px;
+  border-radius:30px;
+  padding:8px;
+  width:480px;
+  gap:8px;
+
+  background: rgba(8,12,26,0.14);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border:1px solid rgba(255,255,255,0.25);
+  transition:.3s;
+}
+
+.inputBox:hover{
+  transform:scale(1.01);
+}
+
+
+/* ---------- RECT CARDS ---------- */
+
+.rectRow{
+  display:flex;
+  gap:20px;
+  margin-top:30px;
+}
+
+.rectCard{
+  padding:22px 30px;
+  border-radius:18px;
+  cursor:pointer;
+  min-width:260px;
+  text-align:center;
+  transition:0.35s;
+
+  background: rgba(8,12,26,0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  border:1px solid rgba(255,255,255,0.26);
+
+  box-shadow:
+     0 0 28px rgba(76,201,240,0.22),
+     inset 0 0 10px rgba(0,0,0,0.25);
+}
+
+.rectCard:hover{
+  transform:translateY(-10px) scale(1.04);
+  box-shadow:
+    0 0 35px rgba(76,201,240,0.6),
+    0 0 60px rgba(179,136,255,0.35);
+}
+
+
+/* ---------- MODALS ---------- */
+
+/* --------- DARK MODALS --------- */
+.modal{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  padding:22px;
+  border-radius:14px;
+  z-index:100;
+  width:380px;
+
+  background:#081224 !important;
+  border:1px solid #4cc9f0;
+  color:white !important;
+
+  box-shadow:0 0 25px rgba(76,201,240,0.45);
+}
+
+.modal h3{
+  color:white !important;
+}
+
+.modal input{
+  width:100%;
+  margin-bottom:8px;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #4cc9f0;
+  background:#0d1735;
+  color:white;
+}
+
+.modal small,
+.modal p{
+  color:white !important;
+}
+
+.modal button{
+  background:#4cc9f0;
+  border:none;
+  border-radius:8px;
+  color:black;
+  font-weight:bold;
+  padding:6px 12px;
+  cursor:pointer;
+}
+
+
+input{
+  width:100%;
+  margin-bottom:8px;
+  padding:6px;
+  border-radius:6px;
+  border:1px solid gray;
+}
+
+button{
+  cursor:pointer;
+  padding:6px 12px;
+  border-radius:6px;
+  border:none;
+}
+
+.showpass{
+  font-size:12px;
+  cursor:pointer;
+  opacity:0.8;
+}
+
+.timer{
+  color:red;
+  font-size:12px;
+  margin-top:4px;
+}
+
+
+/* ---------- OTP TOAST ---------- */
+
+#otpToast{
+  position:fixed;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#0b1220;
+  color:white;
+  padding:14px 22px;
+  border-radius:12px;
+  border:1px solid #4cc9f0;
+  z-index:999;
+  display:none;
+  font-size:15px;
+  font-weight:bold;
+  box-shadow:0 0 25px rgba(76,201,240,0.6);
+}
+
+input::placeholder{
+  color:#cccccc;
+}
+
+input{
+  color:white !important;
+}
+
+/* ========== THEME MODALS ========== */
+
+.darkModal{
+  background:#081224 !important;
+  border:1px solid #4cc9f0;
+  color:white !important;
+  box-shadow:0 0 25px rgba(76,201,240,0.35);
+}
+
+.lightModal{
+  background:#ffffff !important;
+  border:1px solid #b3b3b3;
+  color:black !important;
+  box-shadow:0 0 25px rgba(0,0,0,0.12);
+}
+
+/* Inputs */
+.darkModal input{
+  background:#0d1735 !important;
+  border:1px solid #4cc9f0 !important;
+  color:white !important;
+}
+
+.lightModal input{
+  background:#ffffff !important;
+  border:1px solid #999 !important;
+  color:black !important;
+}
+
+.darkModal small,
+.darkModal p{
+  color:white !important;
+}
+
+.lightModal small,
+.lightModal p{
+  color:black !important;
+}
+
+/* Buttons */
+.darkModal button{
+  background:#4cc9f0 !important;
+  color:black !important;
+}
+
+.lightModal button{
+  background:#e6f6ff !important;
+  color:black !important;
+  border:1px solid #4cc9f0;
+}
+
+/* SETTINGS PANEL */
+.darkSettings{
+  background:#081224 !important;
+  border:1px solid #4cc9f0 !important;
+  color:white !important;
+}
+
+.lightSettings{
+  background:white !important;
+  border:1px solid #4cc9f0 !important;
+  color:black !important;
+}
+
+.settings button{
+  cursor:pointer;
+}
+
+/* ------------ LIGHT THEME FIX -------------- */
+
+/* Modal text + labels visible in light mode */
+.lightModal,
+.lightModal *{
+  color:black !important;
+}
+
+/* Input text + placeholder in light theme */
+.lightModal input{
+  background:white !important;
+  color:black !important;
+  border:1px solid #4cc9f0 !important;
+}
+
+.lightModal input::placeholder{
+  color:#555 !important;
+}
+
+/* Buttons readable in light mode */
+.lightModal button{
+  background:#e6f6ff !important;
+  color:black !important;
+  border:1px solid #4cc9f0 !important;
+}
+/* ------------ SETTINGS PANEL LIGHT MODE -------------- */
+
+.lightSettings{
+  background:white !important;
+  color:black !important;
+  border:1px solid #4cc9f0 !important;
+}
+
+.lightSettings button{
+  background:white !important;
+  color:black !important;
+  border:1px solid #4cc9f0;
+}
+
+.lightSettings button:hover{
+  background:#4cc9f0 !important;
+  color:black !important;
+}
+/* Convert EVERYTHING inside modal to black text in light theme */
+.lightModal,
+.lightModal h1,
+.lightModal h2,
+.lightModal h3,
+.lightModal p,
+.lightModal span,
+.lightModal small,
+.lightModal label,
+.lightModal div,
+.lightModal *{
+  color:black !important;
+}
+/* ---------- FIX HOME INPUT COLOR ---------- */
+
+.lightInputMain{
+  color:black !important;
+  caret-color:black !important;
+}
+
+.darkInputMain{
+  color:white !important;
+  caret-color:white !important;
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<div id="otpToast"></div>
+<canvas id="canvas" style="position:fixed;inset:0;z-index:0;"></canvas>
+
+<div class="header">
+  <div>AGENTIC AI</div>
+
+  <div style="display:flex; gap:10px;">
+    <button class="iconBtn" onclick="toggleTheme()">🌙</button>
+    <button class="iconBtn" onclick="toggleSettings()">⚙</button>
+    <div class="avatar" id="avatarName">+</div>
+  </div>
+</div>
+
+<div class="settings hidden" id="settingsBox">
+  <button onclick="openAddUser()">Add New User</button>
+  <button onclick="openChangePassword()">Change Password</button>
+  <button onclick="openManageProfiles()">Manage Profiles</button>
+</div>
+
+
+<!-- ✅ CORRECT .center (DO NOT CLOSE UNTIL CARDS + INPUT + RECT DONE) -->
+<div class="center">
+
+  <h1 id="brandTitle">LyRA</h1>
+ <p>Your Financial Co-Pilot</p>
+
+    <!-- ================= FEATURE CIRCLES ================= -->
+  <div class="cards">
+
+    <div class="card">
+      ⚡
+      <br>Pay Electricity Bill
+      <br><small>₹1,250 due</small>
+    </div>
+
+    <div class="card">
+      🪙
+      <br>Buy Gold
+      <br><small>Invest digitally</small>
+    </div>
+
+    <div class="card">
+      👑
+      <br>Subscriptions
+      <br><small>Premium Active</small>
+    </div>
+
+  </div>
+
+
+  <!-- ================= INPUT BOX ================= -->
+  <div class="inputBox">
+
+    <input
+      id="inputText"
+      placeholder="Pay my electricity bill..."
+      style="flex:1;background:transparent;border:none;outline:none;">
+
+    <!-- MIC -->
+    <button
+      id="micBtn"
+      style="
+        background:#b388ff;
+        border-radius:50%;
+        width:42px;
+        height:42px;
+        font-size:18px;">
+      🎤
+    </button>
+
+    <!-- SEND -->
+    <button
+      id="sendBtn"
+      style="
+        background:#4cc9f0;
+        border-radius:50%;
+        width:42px;
+        height:42px;
+        font-size:18px;">
+      ➤
+    </button>
+
+  </div>
+
+
+
+  <!-- ================= RECTANGLE FEATURE CARDS ================= -->
+  <div class="rectRow">
+
+    <div class="rectCard">
+      ⚡ Upcoming Bills
+      <br>
+      <small>Electricity • ₹1,250 • Due Tomorrow</small>
+    </div>
+
+    <div class="rectCard">
+      🪙 Gold Rate
+      <br>
+      <small>₹6,210 / g • Live Market</small>
+    </div>
+
+  </div>
+
+
+</div>
+<!-- ❗ NOW THIS IS THE REAL END OF .center -->
+<!-- ================= CHAT UI ================= -->
+<!-- ================= CHAT UI ================= -->
+<div id="chatArea" style="display:none; z-index:5; position:relative;">
+
+  <h2 id="chatTitle" style="text-align:center;">
+  Chat with LyRA
+</h2>
+
+
+  <div id="chatWindow" 
+       style="
+        width:700px;
+        margin:20px auto;
+        padding:20px;
+        border-radius:18px;
+        background:#060d1f;
+        color:white;
+        min-height:350px;
+        max-height:65vh;
+        overflow-y:auto;">
+  </div>
+
+  <!-- chat input -->
+  <div style="
+        width:700px;
+        margin:10px auto;
+        display:flex;
+        gap:10px;">
+        
+      <input id="chatInput"
+        placeholder="Type here..."
+        style="
+          flex:1;
+          padding:12px;
+          border-radius:25px;
+          border:none;
+          outline:none;
+          background:#0d1735;
+          color:white;">
+          
+      <button id="chatSendBtn"
+        style="
+          width:70px;
+          border-radius:25px;
+          background:#4cc9f0;
+          border:none;
+          cursor:pointer;">
+        Send
+      </button>
+  </div>
+
+</div>
+
+
+
+
+<!-- ================= ADD USER MODAL ================= -->
+<div class="modal hidden" id="addUserModal">
+  <h3>Add New User</h3>
+
+  <input id="uname" placeholder="Full Name">
+  <input id="acc" placeholder="Bank Account Number">
+  <input id="ifsc" placeholder="IFSC Code">
+  <input id="benef" placeholder="Beneficiary Name">
+  <input id="mobile" placeholder="Phone Number">
+  <input id="mpin" placeholder="Bank MPIN">
+
+  <input
+    id="pass"
+    type="password"
+    placeholder="Create Password">
+
+  <span
+    class="showpass"
+    onclick="togglePass()">Show Password</span>
+
+  <input
+    id="conf"
+    type="password"
+    placeholder="Confirm Password">
+
+  <small>
+    Password must contain 8 chars, 1 capital, 1 special
+  </small>
+
+  <br><br>
+
+  <button onclick="proceedOTP()">Continue</button>
+  <button onclick="closeAll()">Cancel</button>
+
+</div>
+
+
+
+
+<!-- ================= OTP OPTION MODAL ================= -->
+<div class="modal hidden" id="otpModal">
+
+  <h3>Verify OTP</h3>
+
+  <p>
+    Sending OTP to the registered mobile number of your bank...
+  </p>
+
+  <button onclick="autoFetch()">Auto Fetch OTP</button>
+  <button onclick="manualOTP()">Enter Manually</button>
+
+</div>
+
+
+
+
+<!-- ================= ENTER OTP BOX ================= -->
+<div class="modal hidden" id="enterOtpBox">
+
+  <h3>Enter OTP</h3>
+
+  <p style="color:#4cc9f0;font-weight:bold;">
+    OTP sent to your registered number of the bank
+  </p>
+
+  <input id="otpInput" placeholder="6 Digit OTP">
+
+  <div class="timer" id="otpTimer"></div>
+
+  <button onclick="verifyOTP()">Verify</button>
+
+</div>
+
+
+
+
+<!-- ================= CHANGE PASSWORD ================= -->
+<div class="modal hidden" id="changePassModal">
+
+  <h3>Change Password</h3>
+
+  <input
+    id="oldPass"
+    type="password"
+    placeholder="Enter Current Password">
+
+  <button onclick="verifyOldPassword()">Continue</button>
+  <button onclick="triggerForgot()">Forgot Password?</button>
+  <button onclick="closeAll()">Cancel</button>
+
+</div>
+
+
+
+
+<!-- ================= MANAGE PROFILES ================= -->
+<div class="modal hidden" id="manageModal">
+
+  <h3>Manage Profiles</h3>
+
+  <div id="profileList"></div>
+
+  <button onclick="closeAll()">Close</button>
+
+</div>
+<script>
+
+/* ================= CHAT + VOICE + SEND ================= */
+
+/* ================= CHAT + VOICE + SEND ================= */
+
+const mainUI = document.querySelector(".center");
+const chatArea = document.getElementById("chatArea");
+const chatWindow = document.getElementById("chatWindow");
+
+const inputBox = document.getElementById("inputText");
+const sendBtn = document.getElementById("sendBtn");
+const micBtn = document.getElementById("micBtn");
+
+const chatInput = document.getElementById("chatInput");
+const chatSendBtn = document.getElementById("chatSendBtn");
+
+function appendMessage(sender, text){
+  const div = document.createElement("div");
+  div.className = "chatMsg " + (sender==="user" ? "userMsg" : "botMsg");
+
+  div.innerHTML = `
+    <div class="bubble ${sender==="user" 
+      ? (theme==="dark"?"darkUserBubble":"lightUserBubble") 
+      : (theme==="dark"?"darkBotBubble":"lightBotBubble")}">
+      ${text}
+    </div>
+  `;
+
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+
+function botReply(msg){
+  let text = msg.trim().toLowerCase();
+
+  const financialKeywords = [
+    "invest",
+    "buy",
+    "pay",
+    "bill",
+    "recharge",
+    "gold",
+    "subscription",
+    "transfer",
+    "send money",
+    "money"
+  ];
+
+  let containsFinance = financialKeywords.some(k => text.includes(k));
+
+  if(containsFinance){
+    appendMessage("bot", "Executing command...");
+  }
+  else{
+    let name = activeUser ? activeUser : "User";
+    appendMessage(
+      "bot",
+      `Hello ${name}. How are you today? What would you like me to help you with?`
+    );
+  }
+}
+
+
+
+/* OPEN CHAT FIRST MESSAGE */
+
+
+async function runAgent(msg) {
+    appendMessage("bot", "Executing command...");
+    appendMessage("bot", "Agent started...");
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/command", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: msg
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.logs && Array.isArray(data.logs)) {
+    data.logs.forEach(log => {
+        appendMessage("bot", log);
+
+        // HYBRID COMPLETION SIGNAL
+        if (log.includes("PAYMENT_COMPLETED")) {
+            appendMessage("bot", "✅ Payment completed successfully.");
+            stopAgentPolling && stopAgentPolling();
+        }
+    });
+}
+ else {
+            appendMessage("bot", "⚠️ No logs received from agent.");
+        }
+
+    } catch (err) {
+        console.error(err);
+        appendMessage("bot", "❌ Backend not reachable.");
+    }
+}
+
+
+
+
+
+
+function openChatWithMessage(msg){
+  if(!msg.trim()) return;
+
+  mainUI.style.display = "none";
+  chatArea.style.display = "block";
+
+  appendMessage("user", msg);
+  botReply(msg);
+  runAgent(msg);
+
+
+  inputBox.value = "";
+}
+
+/* HOME SEND BUTTON */
+sendBtn.onclick = ()=> openChatWithMessage(inputBox.value);
+
+inputBox.addEventListener("keydown", e=>{
+  if(e.key === "Enter")
+    openChatWithMessage(inputBox.value);
+});
+
+
+/* CONTINUE CHAT INSIDE CHAT SCREEN */
+chatSendBtn.onclick = ()=>{
+  let txt = chatInput.value.trim();
+  if(!txt) return;
+  appendMessage("user", txt);
+  botReply(txt);
+  chatInput.value="";
+};
+
+chatInput.addEventListener("keydown", e=>{
+  if(e.key==="Enter"){
+    chatSendBtn.click();
+  }
+});
+
+
+
+/* ================= VOICE RECOGNITION ================= */
+
+let recognition;
+
+if("webkitSpeechRecognition" in window){
+
+  recognition = new webkitSpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onresult = function(e){
+    const spoken = e.results[0][0].transcript;
+    inputBox.value = spoken;
+  };
+
+  recognition.onerror = ()=>{
+    alert("Mic permission blocked or unavailable");
+  };
+
+} else {
+  alert("Speech Recognition not supported in this browser");
+}
+
+/* MIC BUTTON */
+micBtn.onclick = ()=>{
+  if(recognition){
+    recognition.start();
+  }
+};
+
+
+
+
+/* ================= THEME + USER SYSTEM + OTP ================= */
+
+let theme="dark",
+users=JSON.parse(localStorage.getItem("users")||"[]"),
+activeUser=localStorage.getItem("activeUser"),
+otpCode="",tempUser=null,changeUserRef=null,otpPurpose="";
+
+applyTheme();
+
+function applyTheme(){
+
+  let dark = theme === "dark";
+
+  /* ================= BASE BODY THEME ================= */
+  document.body.style.background = dark ? "#050b18" : "white";
+  document.body.style.color = dark ? "white" : "black";
+
+  document.querySelectorAll("h4,p,span,small,label,div,button")
+  .forEach(el=>{
+    el.style.color = dark ? "white" : "black";
+  });
+
+
+  /* ================= MAIN INPUT ================= */
+  const input = document.getElementById("inputText");
+  if(input){
+    input.classList.remove("lightInputMain","darkInputMain");
+    input.classList.add(dark ? "darkInputMain" : "lightInputMain");
+  }
+
+
+  /* ================= BACKGROUND CARDS + PANELS ================= */
+  document.querySelectorAll(".settings,.modal,.rectCard,.inputBox,.card")
+  .forEach(x=>{
+    x.style.background = dark
+      ? "rgba(12,18,35,0.30)"
+      : "rgba(255,255,255,0.75)";
+
+    x.style.backdropFilter = "blur(12px)";
+    x.style.color = dark ? "white" : "black";
+  });
+
+
+  /* ================= CHAT THEME ================= */
+  const c = document.getElementById("chatWindow");
+  const chatInput = document.getElementById("chatInput");
+
+  if(c){
+    c.classList.remove("lightChatBox","darkChatBox");
+    c.classList.add(dark ? "darkChatBox" : "lightChatBox");
+  }
+
+  if(chatInput){
+    chatInput.classList.remove("lightInput","darkInput");
+    chatInput.classList.add(dark ? "darkInput" : "lightInput");
+  }
+
+  document.querySelectorAll(".userBubble").forEach(b=>{
+    b.classList.remove("lightUserBubble","darkUserBubble");
+    b.classList.add(dark ? "darkUserBubble" : "lightUserBubble");
+  });
+
+  document.querySelectorAll(".botBubble").forEach(b=>{
+    b.classList.remove("lightBotBubble","darkBotBubble");
+    b.classList.add(dark ? "darkBotBubble" : "lightBotBubble");
+  });
+
+
+  /* ================= MODALS ================= */
+  document.querySelectorAll(".modal").forEach(m=>{
+    m.classList.remove("lightModal","darkModal");
+    m.classList.add(dark ? "darkModal" : "lightModal");
+  });
+
+
+  /* ================= SETTINGS PANEL ================= */
+  const settingsBox = document.getElementById("settingsBox");
+  if(settingsBox){
+    settingsBox.classList.remove("lightSettings","darkSettings");
+    settingsBox.classList.add(dark ? "darkSettings" : "lightSettings");
+  }
+
+
+  /* ================= TITLES: LYRA + CHAT TITLE ================= */
+  const brand = document.getElementById("brandTitle");
+  const chatT = document.getElementById("chatTitle");
+
+  if(brand){
+    brand.classList.remove("darkTitle","lightTitle");
+    brand.classList.add(dark ? "darkTitle" : "lightTitle");
+  }
+
+  if(chatT){
+    chatT.classList.remove("darkTitle","lightTitle");
+    chatT.classList.add(dark ? "darkTitle" : "lightTitle");
+  }
+
+}
+
+
+
+function toggleTheme(){
+  theme = theme === "dark" ? "light" : "dark";
+  applyTheme();
+}
+
+function toggleSettings(){
+  settingsBox.classList.toggle("hidden");
+}
+
+function saveState(){
+  localStorage.setItem("users",JSON.stringify(users));
+  localStorage.setItem("activeUser",activeUser||"");
+  avatarName.innerText = activeUser ? activeUser[0] : "+";
+}
+
+function validatePassword(p){
+  return p.length>=8 && /[A-Z]/.test(p) && /[^A-Za-z0-9]/.test(p);
+}
+
+function togglePass(){
+  pass.type = pass.type==="password" ? "text" : "password";
+}
+
+function showOtpToast(msg){
+  let toast=document.getElementById("otpToast");
+  toast.innerText=msg;
+  toast.style.display="block";
+  setTimeout(()=>toast.style.display="none",6000);
+}
+
+let timerInterval;
+
+function startOTPtimer(el){
+  let time=60;
+  clearInterval(timerInterval);
+
+  timerInterval=setInterval(()=>{
+    time--;
+    el.innerText="Resend in "+time+"s";
+
+    if(time<=0){
+      clearInterval(timerInterval);
+      otpCode=Math.floor(100000+Math.random()*900000)+"";
+      showOtpToast("Your Bank OTP is: "+otpCode);
+      el.innerText="";
+    }
+  },1000);
+}
+
+
+/* ADD USER */
+function openAddUser(){
+  closeAll();
+  uname.value=acc.value=ifsc.value=benef.value=mobile.value=mpin.value=pass.value=conf.value="";
+  addUserModal.classList.remove("hidden");
+}
+
+function proceedOTP(){
+
+  if(
+    !uname.value||!acc.value||!ifsc.value||
+    !benef.value||!mobile.value||!mpin.value||
+    !pass.value||!conf.value
+  ) return alert("Fill all fields");
+
+  if(pass.value!==conf.value)
+    return alert("Passwords do not match");
+
+  if(!validatePassword(pass.value))
+    return alert("Weak password");
+
+  tempUser={name:uname.value,pass:pass.value};
+  otpPurpose="register";
+
+  otpCode=Math.floor(100000+Math.random()*900000)+"";
+  showOtpToast("Your Bank OTP is: "+otpCode);
+
+  closeAll();
+  otpModal.classList.remove("hidden");
+}
+
+
+/* OTP FLOW */
+
+function autoFetch(){
+  alert("OTP Auto Fetched");
+  if(otpPurpose==="register") registerUser();
+  if(otpPurpose==="reset") resetPasswordSuccess();
+}
+
+function manualOTP(){
+  closeAll();
+  enterOtpBox.classList.remove("hidden");
+  startOTPtimer(document.getElementById("otpTimer"));
+}
+
+function verifyOTP(){
+  if(otpInput.value===otpCode){
+    if(otpPurpose==="register") registerUser();
+    if(otpPurpose==="reset") resetPasswordSuccess();
+  } else alert("Wrong OTP");
+}
+
+function registerUser(){
+  users.push(tempUser);
+  activeUser=tempUser.name;
+  saveState();
+  alert("User Registered Successfully");
+  closeAll();
+}
+
+
+/* MANAGE PROFILES */
+
+function openManageProfiles(){
+  closeAll();
+  profileList.innerHTML="";
+
+  users.forEach((u,i)=>{
+
+    let buttons="";
+    if(u.name!==activeUser){
+      buttons+=`<button onclick="loginUser(${i})">Login</button>`;
+    }
+
+    buttons+=` <button onclick="logoutUser(${i})">Logout</button>`;
+
+    let d=document.createElement("div");
+    d.innerHTML=`${u.name} ${u.name===activeUser?"(Active)":""} ${buttons}`;
+    profileList.appendChild(d);
+  });
+
+  manageModal.classList.remove("hidden");
+}
+
+function loginUser(i){
+  let pwd=prompt("Enter Password");
+
+  if(pwd===users[i].pass){
+    activeUser=users[i].name;
+    saveState();
+    alert("Logged In");
+  }
+  else alert("Wrong password");
+
+  openManageProfiles();
+}
+
+function logoutUser(i){
+  if(users[i].name===activeUser)
+    activeUser=null;
+
+  users.splice(i,1);
+  saveState();
+  openManageProfiles();
+}
+
+
+/* CHANGE PASSWORD */
+
+function openChangePassword(){
+  if(!activeUser)
+    return alert("Login first");
+
+  closeAll();
+  document.getElementById("changePassModal").classList.remove("hidden");
+}
+
+function verifyOldPassword(){
+
+  let user=users.find(u=>u.name===activeUser);
+
+  if(!oldPass.value)
+    return alert("Enter password");
+
+  if(oldPass.value===user.pass){
+
+    let np=prompt("Enter new password");
+    if(!validatePassword(np))
+      return alert("Weak");
+
+    user.pass=np;
+    saveState();
+
+    alert("Password changed successfully");
+    closeAll();
+  }
+  else{
+    alert("Wrong password. Click Forgot Password below.");
+  }
+}
+
+function triggerForgot(){
+  let user=users.find(u=>u.name===activeUser);
+  changeUserRef=user;
+  otpPurpose="reset";
+
+  otpCode=Math.floor(100000+Math.random()*900000)+"";
+  showOtpToast("Your Bank OTP is: "+otpCode);
+
+  closeAll();
+  otpModal.classList.remove("hidden");
+}
+
+function resetPasswordSuccess(){
+  let np=prompt("Enter New Password");
+
+  if(!validatePassword(np))
+    return alert("Weak");
+
+  changeUserRef.pass=np;
+  saveState();
+
+  alert("Password Changed Successfully");
+  closeAll();
+}
+
+if(activeUser)
+  avatarName.innerText=activeUser[0];
+
+function closeAll(){
+  document.querySelectorAll(".modal")
+  .forEach(m=>m.classList.add("hidden"));
+}
+
+
+
+
+/* ================= BACKGROUND ANIMATION ================= */
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+let w,h,t=0;
+let mouse={x:-9999,y:-9999};
+
+function resize(){
+  w=canvas.width=innerWidth;
+  h=canvas.height=innerHeight;
+}
+
+resize();
+onresize=resize;
+
+onmousemove = e=>{
+  mouse.x=e.clientX;
+  mouse.y=e.clientY;
+};
+
+onmouseleave = ()=>{
+  mouse.x=-9999;
+  mouse.y=-9999;
+};
+
+
+/* STAR COLORS */
+const darkStarColors = [
+ "rgba(125,249,255,0.95)",
+ "rgba(128,255,234,0.95)",
+ "rgba(179,136,255,0.95)",
+ "rgba(255,157,230,0.95)",
+ "rgba(255,224,102,0.95)",
+ "rgba(155,255,155,0.95)",
+ "rgba(110,203,255,0.95)"
+];
+
+const lightStarColors = [
+ "rgba(255,105,180,0.85)",
+ "rgba(0,140,255,0.85)",
+ "rgba(0,255,200,0.85)",
+ "rgba(255,200,0,0.85)",
+ "rgba(175,120,255,0.85)"
+];
+
+
+function randomSize(){
+ const r=Math.random();
+ if(r<0.75) return Math.random()*1.4+0.6;
+ if(r<0.95) return Math.random()*2+1.4;
+ return Math.random()*2+3;
+}
+
+let particles = Array.from({length:180}).map(() => ({
+  x: Math.random()*w,
+  y: Math.random()*h,
+  r: randomSize(),
+  dx:(Math.random()-.5)*0.15,
+  dy:(Math.random()-.5)*0.15,
+  color: (
+   theme === "dark"
+   ? darkStarColors[Math.floor(Math.random()*darkStarColors.length)]
+   : lightStarColors[Math.floor(Math.random()*lightStarColors.length)]
+  )
+}));
+
+
+function drawParticles(){
+
+ const attractRadius = 260;
+ const attractStrength = 0.30;
+ const maxSpeed = 0.45;
+ const minSpacing = 14;
+
+ let ranked = [...particles]
+ .map(p=>{
+   let dx=mouse.x-p.x;
+   let dy=mouse.y-p.y;
+   return {p, dist:Math.sqrt(dx*dx+dy*dy)};
+ })
+ .sort((a,b)=>a.dist-b.dist)
+ .slice(0,6)
+ .map(e=>e.p);
+
+ particles.forEach((p,i)=>{
+
+  p.x += p.dx;
+  p.y += p.dy;
+
+  if(p.x < 0) p.x = w;
+  if(p.x > w) p.x = 0;
+  if(p.y < 0) p.y = h;
+  if(p.y > h) p.y = 0;
+
+  if(ranked.includes(p)){
+    let dx = mouse.x - p.x;
+    let dy = mouse.y - p.y;
+    let dist = Math.sqrt(dx*dx+dy*dy);
+
+    if(dist < attractRadius){
+      p.dx += (dx/dist) * attractStrength;
+      p.dy += (dy/dist) * attractStrength;
+    }
+  }
+
+  particles.forEach((o,j)=>{
+    if(i===j) return;
+
+    let sx=p.x-o.x;
+    let sy=p.y-o.y;
+    let d=Math.sqrt(sx*sx+sy*sy);
+
+    if(d < minSpacing && d>0){
+      p.dx += (sx/d)*0.01;
+      p.dy += (sy/d)*0.01;
+    }
+  });
+
+  p.dx = Math.max(Math.min(p.dx,maxSpeed),-maxSpeed);
+  p.dy = Math.max(Math.min(p.dy,maxSpeed),-maxSpeed);
+
+  ctx.beginPath();
+
+  let starColor;
+
+  if(theme === "dark"){
+    starColor = darkStarColors[Math.floor(Math.random()*darkStarColors.length)];
+    ctx.shadowBlur = 35;
+  }
+  else{
+    starColor = lightStarColors[Math.floor(Math.random()*lightStarColors.length)];
+    ctx.shadowBlur = 85;
+  }
+
+  ctx.shadowColor = starColor;
+  ctx.fillStyle = starColor;
+
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.shadowBlur = theme === "dark" ? 12 : 35;
+  ctx.shadowColor = starColor;
+
+  ctx.fillStyle = theme === "dark"
+   ? "rgba(255,255,255,0.95)"
+   : starColor;
+
+  ctx.arc(p.x,p.y,p.r*0.65,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+
+ });
+}
+
+
+function grid(){
+
+ ctx.strokeStyle = theme === "dark"
+ ? "rgba(0,180,255,0.05)"
+ : "rgba(255,255,255,0.4)";
+
+ for(let x=0;x<w;x+=50){
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,h);
+  ctx.stroke();
+ }
+
+ for(let y=0;y<h;y+=50){
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(w,y);
+  ctx.stroke();
+ }
+
+}
+
+function wave(a,s,c,o){
+ ctx.beginPath();
+ ctx.strokeStyle=c;
+ ctx.lineWidth=2;
+ ctx.shadowBlur=15;
+ ctx.shadowColor=c;
+
+ for(let x=0;x<=w;x+=10){
+  ctx.lineTo(x,h/2+Math.sin(x*.004+t*s+o)*a);
+ }
+
+ ctx.stroke();
+ ctx.shadowBlur=0;
+}
+
+function animate(){
+
+ ctx.fillStyle = theme === "dark" ? "#050b18" : "white";
+ ctx.fillRect(0,0,w,h);
+
+ grid();
+ drawParticles();
+
+ wave(60,.002,"#4cc9f0",0);
+ wave(80,.0015,"#80ffdb",2);
+ wave(100,.001,"#b388ff",4);
+
+ t++;
+ requestAnimationFrame(animate);
+}
+
+animate();
+
+/* ================= LYRA ↔ AGENT BRIDGE ================= */
+
+const AGENT_API = "http://127.0.0.1:8000";
+
+let agentToken = null;
+let agentPoller = null;
+
+// Send command to backend agent
+async function runAgent(command) {
+  appendMessage("bot", "🧠 Agent started...");
+  
+  try {
+    const res = await fetch(`${AGENT_API}/command`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: command })
+    });
+
+    const data = await res.json();
+    agentToken = data.token;
+
+    if (!agentToken) {
+      appendMessage("bot", "❌ Failed to start agent.");
+      return;
+    }
+
+    startAgentPolling();
+
+  } catch (err) {
+    appendMessage("bot", "❌ Backend not reachable.");
+  }
+}
+let lastPrintedLogIndex = 0;
+
+// Poll agent status
+async function pollAgentStatus() {
+  if (!agentToken) return;
+
+  try {
+    const res = await fetch(`${AGENT_API}/status/${agentToken}`);
+    const data = await res.json();
+
+    if (data.logs && data.logs.length > lastPrintedLogIndex) {
+    const newLogs = data.logs.slice(lastPrintedLogIndex);
+    newLogs.forEach(log => appendMessage("bot", log));
+    lastPrintedLogIndex = data.logs.length;
+}
+
+
+
+    if (
+      data.state === "COMPLETED" ||
+      data.state === "FAILED"
+    ) {
+      stopAgentPolling();
+      appendMessage(
+        "bot",
+        data.state === "COMPLETED"
+          ? "✅ Task completed."
+          : "❌ Task failed."
+      );
+    }
+
+  } catch (e) {
+    stopAgentPolling();
+    appendMessage("bot", "❌ Lost connection to agent.");
+  }
+}
+
+function startAgentPolling() {
+  stopAgentPolling();
+  agentPoller = setInterval(pollAgentStatus, 1500);
+}
+
+function stopAgentPolling() {
+  if (agentPoller) {
+    clearInterval(agentPoller);
+    agentPoller = null;
+  }
+}
+
+
+
+</script>
+<script>
+async function sendCommandToBackend(message) {
+    try {
+        const response = await fetch("http://127.0.0.1:8000/command", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
+        return data;
+
+    } catch (err) {
+        return {
+            status: "error",
+            logs: ["❌ Backend not reachable"]
+        };
+    }
+}
+</script>

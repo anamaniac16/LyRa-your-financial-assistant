@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Electricity Bill Payment Portal</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Segoe UI',sans-serif;background:#eef3f7;}
+
+        header{
+            background:#0052d4;color:white;
+            text-align:center;padding:18px;
+            font-size:26px;font-weight:bold;
+            animation:fade 1s;
+        }
+
+        nav{
+            background:#003c95;
+            display:flex;
+            justify-content:center;
+            gap:22px;
+            padding:12px;
+            flex-wrap:wrap;
+            animation:fade 1.2s;
+        }
+
+        nav button{
+            background:none;
+            border:none;
+            font-size:17px;
+            color:white;
+            cursor:pointer;
+            transition:0.3s;
+        }
+        nav button:hover{
+            transform:scale(1.1);
+            color:#ffdd00;
+        }
+
+        section{display:none;padding:35px;}
+        .active{display:block;animation:fade 0.6s;}
+
+        @keyframes fade{
+            from{opacity:0;transform:translateY(10px);}
+            to{opacity:1;transform:translateY(0);}
+        }
+
+        .card{
+            background:white;
+            padding:25px;
+            margin:15px auto;
+            border-radius:10px;
+            width:90%;
+            max-width:900px;
+            box-shadow:0 3px 9px rgba(0,0,0,0.15);
+        }
+
+        input,select,textarea{
+            width:100%;
+            padding:10px;
+            margin:8px 0 18px 0;
+            border:1px solid #ccc;
+            border-radius:6px;
+        }
+
+        button.action{
+            background:#0052d4;
+            color:white;
+            padding:10px 15px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+        button.action:hover{
+            background:#003c95;
+            transform:scale(1.05);
+        }
+
+        table{width:100%;border-collapse:collapse;}
+        th,td{padding:12px;border:1px solid #ccc;text-align:center;}
+        th{background:#0052d4;color:white;}
+
+        .bill-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:15px;
+        }
+
+        .bill-card{
+            background:#f9fbff;
+            border:1px solid #ccc;
+            padding:15px;
+            border-radius:8px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+        .bill-card:hover{
+            transform:scale(1.03);
+            box-shadow:0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .bill-status{font-weight:bold;}
+        .bill-status.DUE{color:red;}
+        .bill-status.PAID{color:green;}
+
+        #successScreen{
+            display:none;
+            background:#d7ffd7;
+            padding:20px;
+            margin:20px;
+            border-left:5px solid #00b300;
+            font-weight:bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<section id="login" class="active">
+    <div class="card">
+        <h2>Login</h2>
+        <input placeholder="Username">
+        <input type="password" placeholder="Password">
+        <button id="loginBtn" class="action" onclick="doLogin()">Login</button>
+    </div>
+</section>
+
+<div id="main" style="display:none;">
+
+<header>Electricity Bill Payment Portal</header>
+
+<nav>
+    <button onclick="show('dashboard')">Dashboard</button>
+    <button onclick="show('pay')">Pay Bill</button>
+    <button onclick="show('slab')">Slab Rates</button>
+    <button onclick="show('history')">History</button>
+    <button onclick="show('complaint')">Complaints</button>
+    <button onclick="show('contact')">Contact</button>
+</nav>
+
+<section id="dashboard" class="active">
+    <div class="card">
+        <h2>Dashboard Analytics</h2>
+        <canvas id="billChart"></canvas><br><br>
+        <canvas id="unitChart"></canvas>
+    </div>
+</section>
+
+<section id="pay">
+    <div class="card">
+        <h2>Bill History</h2>
+        <div class="bill-grid">
+            <div class="bill-card" onclick="openBill(this)">
+                <span class="bill-month">June 2025</span><br>
+                <span class="bill-units">180 Units</span><br>
+                <span class="bill-amount">₹ 900</span><br>
+                <span class="bill-status DUE">DUE</span>
+            </div>
+            <div class="bill-card" onclick="openBill(this)">
+                <span class="bill-month">May 2025</span><br>
+                <span class="bill-units">290 Units</span><br>
+                <span class="bill-amount">₹ 1600</span><br>
+                <span class="bill-status PAID">PAID</span>
+            </div>
+            <div class="bill-card" onclick="openBill(this)">
+                <span class="bill-month">April 2025</span><br>
+                <span class="bill-units">265 Units</span><br>
+                <span class="bill-amount">₹ 1450</span><br>
+                <span class="bill-status PAID">PAID</span>
+            </div>
+            <div class="bill-card" onclick="openBill(this)">
+                <span class="bill-month">March 2025</span><br>
+                <span class="bill-units">310 Units</span><br>
+                <span class="bill-amount">₹ 1750</span><br>
+                <span class="bill-status PAID">PAID</span>
+            </div>
+            <div class="bill-card" onclick="openBill(this)">
+                <span class="bill-month">February 2025</span><br>
+                <span class="bill-units">140 Units</span><br>
+                <span class="bill-amount">₹ 820</span><br>
+                <span class="bill-status PAID">PAID</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="billDetails">
+    <div class="card">
+        <h2>Bill Details</h2>
+        <p>Month: <span id="billMonth"></span></p>
+        <p>Units: <span id="billUnits"></span></p>
+        <p>Amount: <span id="billAmount"></span></p>
+        <p>Status: <span id="billStatus"></span></p>
+        <button id="payNowBtn" class="action" onclick="show('payment')">Pay Now</button>
+    </div>
+</section>
+
+<!-- PAYMENT (AI STOPS AFTER THIS) -->
+<section id="payment">
+    <div class="card">
+        <h2>Payment</h2>
+
+        <label>Payment Method</label>
+        <select id="payMethod">
+            <option>UPI</option>
+            <option>Bank</option>
+            <option>Card</option>
+        </select>
+
+        <label>Bank Name</label>
+        <input id="bankName" placeholder="Enter Bank Name">
+
+        <label>Account Number</label>
+        <input id="accountNumber" placeholder="Enter Account Number">
+
+        <label>IFSC Code</label>
+        <input id="ifscCode" placeholder="Enter IFSC Code">
+
+        <!-- CHANGED -->
+        <button class="action" onclick="goToConfirm()">Pay Now</button>
+    </div>
+</section>
+
+<!-- NEW CONFIRMATION SCREEN (USER ACTION) -->
+<section id="confirm">
+    <div class="card">
+        <h2>Confirm Payment</h2>
+        <p><b>Amount:</b> <span id="cAmount"></span></p>
+        <p><b>Bank:</b> <span id="cBank"></span></p>
+        <p><b>Account:</b> <span id="cAccount"></span></p>
+        <p><b>IFSC:</b> <span id="cIFSC"></span></p>
+        <button class="action" onclick="confirmPayment()">Confirm Payment</button>
+    </div>
+</section>
+
+<div id="successScreen">Payment Successful</div>
+
+<section id="slab">
+    <div class="card">
+        <h2>Slab Rates</h2>
+        <table>
+            <tr><th>Units</th><th>Rate</th></tr>
+            <tr><td>0 - 100</td><td>₹ 4.00</td></tr>
+            <tr><td>101 - 300</td><td>₹ 5.00</td></tr>
+            <tr><td>300+</td><td>₹ 6.00</td></tr>
+        </table>
+    </div>
+</section>
+
+<section id="history">
+    <div class="card">
+        <h2>Billing History</h2>
+        <table>
+            <tr><th>Month</th><th>Units</th><th>Amount</th><th>Status</th></tr>
+            <tr><td>June 2025</td><td>180</td><td>₹900</td><td>Due</td></tr>
+            <tr><td>May 2025</td><td>290</td><td>₹1600</td><td>Paid</td></tr>
+            <tr><td>April 2025</td><td>265</td><td>₹1450</td><td>Paid</td></tr>
+            <tr><td>March 2025</td><td>310</td><td>₹1750</td><td>Paid</td></tr>
+            <tr><td>February 2025</td><td>140</td><td>₹820</td><td>Paid</td></tr>
+        </table>
+    </div>
+</section>
+
+<section id="complaint">
+    <div class="card">
+        <h2>Register Complaint</h2>
+        <input placeholder="Consumer ID">
+        <select>
+            <option>Billing Issue</option>
+            <option>Power Cut</option>
+            <option>Meter Issue</option>
+        </select>
+        <textarea placeholder="Describe your issue"></textarea>
+        <button class="action">Submit Complaint</button>
+    </div>
+</section>
+
+<section id="contact">
+    <div class="card">
+        <h2>Support</h2>
+        <p>Helpline: 1800-233-300</p>
+        <p>Email: support@electricity.gov.in</p>
+    </div>
+</section>
+
+</div>
+
+<script>
+function show(page){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+}
+
+function doLogin(){
+    document.getElementById("login").style.display="none";
+    document.getElementById("main").style.display="block";
+    show("dashboard");
+    initCharts();
+}
+
+function openBill(card){
+    billMonth.innerText = card.querySelector(".bill-month").innerText;
+    billUnits.innerText = card.querySelector(".bill-units").innerText;
+    billAmount.innerText = card.querySelector(".bill-amount").innerText;
+    billStatus.innerText = card.querySelector(".bill-status").innerText;
+    payNowBtn.style.display = billStatus.innerText.includes("DUE") ? "inline-block" : "none";
+    show("billDetails");
+}
+
+function goToConfirm(){
+    cAmount.innerText = billAmount.innerText;
+    cBank.innerText = bankName.value;
+    cAccount.innerText = accountNumber.value;
+    cIFSC.innerText = ifscCode.value;
+    show("confirm");
+}
+
+function confirmPayment() {
+  // Show success UI
+  successScreen.style.display = "block";
+
+  // 🔔 Notify backend that human confirmed payment
+  if (window.AGENT_TOKEN) {
+    fetch("http://127.0.0.1:8000/confirm/" + window.AGENT_TOKEN, {
+      method: "POST"
+    });
+  } else {
+    console.warn("AGENT_TOKEN not found on window");
+  }
+}
+
+
+function initCharts(){
+    new Chart(billChart,{
+        type:'bar',
+        data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets:[{label:'Bill Amount',data:[1260,820,1750,1450,1600,900],backgroundColor:'#0052d4'}]}
+    });
+
+    new Chart(unitChart,{
+        type:'line',
+        data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets:[{label:'Units',data:[212,140,310,265,290,180],borderColor:'red',fill:false}]}
+    });
+}
+</script>
+
+</body>
+</html>

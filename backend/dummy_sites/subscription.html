@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Subscription Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: url("images/wallpaper.jpg") no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 18px;
+    font-size: 38px;
+    background: rgba(0,0,0,0.75);
+    border-bottom: 3px solid red;
+    text-transform: uppercase;
+}
+
+.glass {
+    background: rgba(0,0,0,0.68);
+    padding: 25px;
+    margin: 18px auto;
+    width: 92%;
+    max-width: 1050px;
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 25px rgba(255,0,0,0.5);
+    text-align: center;
+}
+
+.logo {
+    width: 120px;
+    margin: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logo:hover {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 12px red);
+}
+
+.card {
+    background: rgba(255,255,255,0.12);
+    padding: 18px;
+    border-radius: 10px;
+    margin: 12px;
+    display:inline-block;
+    width: 260px;
+    backdrop-filter: blur(8px);
+}
+
+button {
+    padding: 8px 15px;
+    background: red;
+    border-radius: 22px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    margin: 4px;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 8px red;
+}
+
+#search {
+    padding: 10px;
+    width: 70%;
+    border-radius: 8px;
+    border:none;
+    margin-bottom: 10px;
+}
+
+#popup, #historyPopup {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.85);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal, .historyModal {
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 12px;
+    width: 360px;
+    text-align:center;
+    backdrop-filter: blur(12px);
+}
+
+.reminder {
+    background: rgba(255,0,0,0.3);
+    border-left: 4px solid yellow;
+    margin: 8px auto;
+    padding: 10px;
+    width: 70%;
+    border-radius: 8px;
+}
+
+.status-badge { padding:4px 10px; border-radius:8px; }
+.active { background: green; }
+.paused { background: orange; }
+.cancelled { background: crimson; }
+.expired { background: gray; }
+
+</style>
+</head>
+
+<body>
+
+<header>Subscription Manager</header>
+
+<!-- SUCCESS MARKER -->
+<div id="successScreen" style="display:none;"></div>
+
+<div id="reminders"></div>
+
+<div class="glass" id="navAddSubscription">
+    <h2>Add Subscription</h2>
+    <img src="images/netflix.png" class="logo" onclick="openPopup('Netflix')">
+    <img src="images/prime.png" class="logo" onclick="openPopup('Amazon Prime')">
+    <img src="images/spotify.png" class="logo" onclick="openPopup('Spotify')">
+    <img src="images/youtube.png" class="logo" onclick="openPopup('YouTube')">
+</div>
+
+<div class="glass" id="navSearch">
+    <h2>Search Subscriptions</h2>
+    <input type="text" id="search" placeholder="Search..." onkeyup="search()">
+</div>
+
+<div class="glass" id="navManageSubscription">
+    <h2>Manage Subscriptions</h2>
+    <div id="list"></div>
+</div>
+
+<div class="glass" id="navPaymentHistory">
+    <button onclick="openHistory()">Payment History</button>
+    <button onclick="exportCSV()">Export CSV</button>
+    <button onclick="exportPDF()">Export PDF</button>
+</div>
+
+<div id="popup">
+ <div class="modal">
+     <h2 id="appName"></h2>
+     <input type="number" id="price" placeholder="Monthly Price ₹">
+     <input type="date" id="date">
+     <button id="confirmAdd" onclick="save()">Add Subscription</button>
+     <button onclick="closePopup()">Cancel</button>
+ </div>
+</div>
+
+<div id="historyPopup">
+ <div class="historyModal">
+     <h2>Payment History</h2>
+     <ul id="history"></ul>
+     <button onclick="closeHistory()">Close</button>
+ </div>
+</div>
+
+<script>
+
+let subs = JSON.parse(localStorage.getItem("subs")) || [];
+let payments = JSON.parse(localStorage.getItem("payments")) || [];
+let currentApp = "";
+
+/******** POPUP ********/
+function openPopup(name) {
+    currentApp = name;
+    appName.innerText = name;
+    popup.style.display = "flex";
+}
+
+/******** CLOSE POPUP ********/
+function closePopup() { popup.style.display = "none"; }
+
+/******** SAVE NEW ********/
+function save() {
+    let monthly = price.value;
+    let date = document.getElementById("date").value;
+    if(!monthly || !date) return;
+
+    subs.push({
+        name: currentApp,
+        monthly,
+        six: monthly * 6,
+        yearly: monthly * 12,
+        next: date,
+        status: "Active"
+    });
+
+    payments.push({
+        app: currentApp,
+        amount: monthly,
+        date: new Date().toLocaleString()
+    });
+
+    success("SUBSCRIPTION_ADDED");
+
+    saveAll();
+    closePopup();
+}
+
+/******** SUCCESS MARKER ********/
+function success(state){
+    successScreen.innerText = state;
+    successScreen.dataset.state = state.toLowerCase();
+    successScreen.style.display = "block";
+}
+
+/******** RENDER ********/
+function render(filter="") {
+    list.innerHTML = "";
+
+    subs.forEach((s,i)=>{
+        if(filter && !s.name.toLowerCase().includes(filter.toLowerCase())) return;
+
+        list.innerHTML += `
+        <div class="card">
+            <h3>${s.name}</h3>
+            <p>Monthly: ₹${s.monthly}</p>
+            <p>6 Months: ₹${s.six}</p>
+            <p>Yearly: ₹${s.yearly}</p>
+
+            <p>Status: <span class="status-badge ${s.status.toLowerCase()}">${s.status}</span></p>
+            <p>Next Billing: ${s.next}</p>
+
+            <button id="confirmRenew" onclick="renew(${i})">Renew</button>
+            <button id="confirmPause" onclick="pause(${i})">Pause</button>
+            <button id="confirmResume" onclick="resume(${i})">Resume</button>
+            <button id="confirmCancel" onclick="cancel(${i})">Cancel</button>
+            <button id="confirmChangePlan" onclick="changePlan(${i})">Change Plan</button>
+            <button id="confirmDelete" onclick="remove(${i})">Delete</button>
+        </div>`;
+    });
+}
+
+/******** SEARCH ********/
+function search() { render(search.value); }
+
+/******** BUTTON ACTIONS ********/
+function renew(i) {
+    if(subs[i].status === "Cancelled") return;
+
+    let next = new Date(subs[i].next);
+    next.setDate(next.getDate() + 30);
+
+    subs[i].next = next.toISOString().split("T")[0];
+    subs[i].status = "Active";
+
+    payments.push({
+        app: subs[i].name,
+        amount: subs[i].monthly,
+        date: new Date().toLocaleString()
+    });
+
+    success("SUBSCRIPTION_RENEWED");
+
+    saveAll();
+}
+
+function pause(i){
+    subs[i].status="Paused";
+    success("SUBSCRIPTION_PAUSED");
+    saveAll();
+}
+
+function resume(i){
+    subs[i].status="Active";
+    success("SUBSCRIPTION_RESUMED");
+    saveAll();
+}
+
+function cancel(i){
+    subs[i].status="Cancelled";
+    success("SUBSCRIPTION_CANCELLED");
+    saveAll();
+}
+
+function changePlan(i){
+    let newPrice = prompt("New monthly price:", subs[i].monthly);
+    if(!newPrice) return;
+    subs[i].monthly = newPrice;
+    subs[i].six = newPrice * 6;
+    subs[i].yearly = newPrice * 12;
+    saveAll();
+}
+
+function remove(i){
+    subs.splice(i,1);
+    success("SUBSCRIPTION_DELETED");
+    saveAll();
+}
+
+/******** SAVE ********/
+function saveAll(){
+    localStorage.setItem("subs", JSON.stringify(subs));
+    localStorage.setItem("payments", JSON.stringify(payments));
+    render();
+    reminders();
+}
+
+/******** REMINDERS ********/
+function reminders() {
+    reminders.innerHTML = "";
+
+    let today = new Date();
+
+    subs.forEach(s => {
+        let diff = (new Date(s.next) - today) / (1000*60*60*24);
+
+        if(diff < 0){
+            s.status = "Expired";
+            reminders.innerHTML += `<div class="reminder">⚠ ${s.name} is expired</div>`;
+        }
+        else if(diff <= 3){
+            reminders.innerHTML += `<div class="reminder">⏳ ${s.name} renews soon</div>`;
+        }
+    });
+
+    localStorage.setItem("subs", JSON.stringify(subs));
+}
+
+/******** HISTORY POPUP ********/
+function openHistory(){
+    historyPopup.style.display="flex";
+    history.innerHTML = "";
+
+    payments.forEach(p=>{
+        history.innerHTML += `<li>${p.app} — ₹${p.amount} — ${p.date}</li>`;
+    });
+}
+
+function closeHistory(){ historyPopup.style.display="none"; }
+
+/******** EXPORT CSV ********/
+function exportCSV() {
+    let csv = "App,Amount,Date\n";
+    payments.forEach(p => {
+        csv += `${p.app},${p.amount},${p.date}\n`;
+    });
+
+    let blob = new Blob([csv], { type: "text/csv" });
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "payment_history.csv";
+    link.click();
+}
+
+/******** EXPORT PDF ********/
+async function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
+
+    pdf.text("Payment History", 10, 10);
+
+    let y = 20;
+    payments.forEach(p => {
+        pdf.text(`${p.app} — ₹${p.amount} — ${p.date}`, 10, y);
+        y += 8;
+    });
+
+    pdf.save("payment_history.pdf");
+}
+
+/******** INIT ********/
+render();
+reminders();
+
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Buy Gold – Online</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f7f3e8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .top-banner {
+            background: #c59d00;
+            color: white;
+            padding: 18px;
+            font-size: 24px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .card {
+            width: 450px;
+            background: white;
+            margin: 60px auto;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #c59d00;
+            border: none;
+            color: white;
+            font-size: 17px;
+            margin-top: 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #a38200; }
+
+        #success {
+            display: none;
+            color: green;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #cost {
+            color: #444;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-banner">Digital Gold – Buy</div>
+
+    <div class="card">
+        <h2>Buy Gold</h2>
+
+        <p><strong>Current Gold Rate:</strong> ₹6120 / gram</p>
+
+        <input type="number" id="quantity" placeholder="Enter Quantity (grams)" />
+
+        <p id="cost"></p>
+
+        <button id="buy-btn">Purchase</button>
+
+        <p id="success">🎉 Gold Purchased Successfully!</p>
+    </div>
+
+    <script>
+        const rate = 6120;
+
+        document.getElementById("quantity").addEventListener("input", function () {
+            const grams = parseFloat(this.value);
+            if (!isNaN(grams)) {
+                const total = (grams * rate).toFixed(2);
+                document.getElementById("cost").textContent = `Total Cost: ₹${total}`;
+            }
+        });
+
+        document.getElementById("buy-btn").onclick = function () {
+            document.getElementById("success").style.display = "block";
+        };
+    </script>
+
+</body>
+</html>

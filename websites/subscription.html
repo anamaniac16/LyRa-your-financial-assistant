@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subscription Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .top-banner {
+            background: #222;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 850px;
+            margin: 40px auto;
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            width: 60px;
+            margin-right: 25px;
+        }
+
+        .info {
+            flex: 1;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #125abc; }
+
+        #manageModal {
+            display: none;
+            background: white;
+            width: 400px;
+            padding: 20px;
+            border-radius: 8px;
+            position: fixed;
+            top: 25%;
+            left: 36%;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+
+        #success {
+            display: none;
+            color: green;
+            font-weight: bold;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            color: red;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-banner">Subscription Manager</div>
+
+    <div class="container">
+
+        <!-- Netflix -->
+        <div class="card">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg">
+            <div class="info">
+                <strong>Netflix</strong> — ₹499/month
+            </div>
+            <button onclick="openManage('Netflix')">Manage</button>
+        </div>
+
+        <!-- Prime Video -->
+        <div class="card">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/f/f1/Prime_Video.png">
+            <div class="info">
+                <strong>Amazon Prime</strong> — ₹299/month
+            </div>
+            <button onclick="openManage('Prime Video')">Manage</button>
+        </div>
+
+        <!-- Disney+ -->
+        <div class="card">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg">
+            <div class="info">
+                <strong>Disney+ Hotstar</strong> — ₹299/month
+            </div>
+            <button onclick="openManage('Disney+')">Manage</button>
+        </div>
+
+        <p id="success">✔ Subscription action completed successfully!</p>
+    </div>
+
+    <!-- MODAL -->
+    <div id="manageModal">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <h3 id="serviceName"></h3>
+        <p><strong>Plan:</strong> Premium HD</p>
+        <p><strong>Next Renewal:</strong> 21 Jan 2026</p>
+        <button onclick="cancelSub()">Cancel Subscription</button>
+        <button onclick="renewSub()">Renew</button>
+    </div>
+
+<script>
+
+function openManage(service) {
+    document.getElementById("serviceName").textContent = service + " — Details";
+    document.getElementById("manageModal").style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById("manageModal").style.display = "none";
+}
+
+function cancelSub() {
+    document.getElementById("success").textContent = "✔ Subscription Cancelled!";
+    document.getElementById("success").style.display = "block";
+}
+
+function renewSub() {
+    document.getElementById("success").textContent = "✔ Subscription Renewed!";
+    document.getElementById("success").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>

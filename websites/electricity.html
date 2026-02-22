@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Electricity Bill – Online Payment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Top Banner */
+        .top-banner {
+            background-color: #0c4da2;
+            color: white;
+            padding: 18px;
+            font-size: 24px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            width: 450px;
+            margin: 60px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #0c4da2;
+            color: white;
+            margin-top: 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #063b86;
+        }
+
+        #billScreen {
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-banner">
+        Electricity Bill – Online Payment
+    </div>
+
+    <div class="card" id="loginScreen">
+        <h2>Login</h2>
+        <input type="text" id="userId" placeholder="User ID" />
+        <input type="password" id="userPass" placeholder="Password" />
+        <button id="loginBtn">Login</button>
+    </div>
+
+    <div class="card" id="billScreen">
+        <h2>Bill Details</h2>
+        <p><strong>Consumer ID:</strong> EB123456</p>
+        <p id="billAmount"><strong>Amount Due:</strong> ₹1240</p>
+
+        <button id="confirm-btn">Proceed to Pay</button>
+        <p id="success" style="color: green; font-weight: bold; display: none;">
+            Payment Successful ✔
+        </p>
+    </div>
+
+    <script>
+        document.getElementById("loginBtn").onclick = function() {
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("billScreen").style.display = "block";
+        };
+
+        document.getElementById("confirm-btn").onclick = function() {
+            document.getElementById("success").style.display = "block";
+        };
+    </script>
+
+</body>
+</html>
+
+

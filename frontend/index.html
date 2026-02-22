@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Autonomous Financial Agent</title>
+
+    <!-- CSS INSIDE HTML -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #111;
+            color: #00ff90;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Autonomous Financial Agent</h1>
+
+    <div class="card">
+        <label>Enter Task</label>
+        <input type="text" id="taskInput" placeholder="Pay my electricity bill">
+        <button onclick="runAgent()">Run Agent</button>
+    </div>
+
+    <div class="card">
+        <h3>Agent Logs</h3>
+        <pre id="logArea"></pre>
+    </div>
+
+    <!-- JAVASCRIPT INSIDE HTML -->
+    <script>
+        function runAgent() {
+            const task = document.getElementById("taskInput").value;
+            const logArea = document.getElementById("logArea");
+
+            logArea.textContent = "";
+
+            if (task.trim() === "") {
+                logArea.textContent = "❌ Please enter a task.\n";
+                return;
+            }
+
+            const logs = [
+                "🧠 Understanding intent...",
+                "📋 Planning steps...",
+                "🌐 Opening website...",
+                "🔐 Logging in...",
+                "💳 Paying electricity bill...",
+                "✅ Task completed successfully"
+            ];
+
+            let index = 0;
+
+            function showLogs() {
+                if (index < logs.length) {
+                    logArea.textContent += logs[index] + "\n";
+                    index++;
+                    setTimeout(showLogs, 800);
+                }
+            }
+
+            showLogs();
+        }
+    </script>
+
+</body>
+</html>

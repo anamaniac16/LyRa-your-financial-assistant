@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gold Exchange Platform</title>
+
+    <!-- PDF + Charts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            background:url("images/wallpaper.jpg") center/cover fixed;
+            font-family:'Poppins',sans-serif;
+            color:#f6d969;
+        }
+
+        /* Sidebar */
+        #sidebar{
+            position:fixed;top:0;left:0;height:100%;width:240px;
+            background:rgba(0,0,0,0.8);
+            padding-top:25px;
+            box-shadow:2px 0 10px gold;
+        }
+        #sidebar h1{
+            text-align:center;
+            font-size:22px;
+            margin-bottom:20px;
+        }
+        .nav-btn{
+            width:90%;
+            margin:10px auto;
+            padding:12px;
+            border:none;
+            background:#1a1a1a;
+            color:gold;
+            font-size:15px;
+            border-radius:6px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+        .nav-btn:hover{
+            background:#d4af37;
+            color:black;
+            transform:scale(1.05);
+            box-shadow:0 0 12px gold;
+        }
+
+        #main{margin-left:250px;padding:25px;}
+        section{display:none;}
+        .active{display:block;}
+
+        /* Hero */
+        .hero{
+            background:rgba(0,0,0,0.6);
+            border:2px solid gold;
+            padding:20px;
+            border-radius:12px;
+            box-shadow:0 0 18px gold;
+            animation:fade 0.4s;
+            text-align:center;
+            margin-bottom:25px;
+        }
+        @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+        .product-card{
+            display:inline-block;
+            width:220px;
+            background:rgba(0,0,0,0.7);
+            margin:15px;padding:15px;
+            border:1px solid gold;
+            text-align:center;
+            border-radius:10px;
+            transition:0.4s;
+        }
+        .product-card:hover{
+            transform:scale(1.07);
+            box-shadow:0 0 18px gold;
+        }
+
+        .product-card img{width:120px;}
+
+        .action{
+            background:#d4af37;color:black;
+            border:none;padding:10px 15px;
+            border-radius:8px;
+            cursor:pointer;font-weight:bold;
+            transition:0.3s;
+        }
+        .action:hover{
+            background:white;
+            transform:scale(1.06);
+        }
+
+        table{
+            width:100%;border-collapse:collapse;margin-top:10px;color:gold;
+        }
+        th,td{border:1px solid gold;padding:10px;text-align:center;}
+        th{background:rgba(255,215,0,0.2);}
+
+        #successScreen{
+            display:none;position:fixed;
+            bottom:20px;right:20px;
+            background:rgba(0,0,0,0.85);
+            padding:12px 18px;
+            border:2px solid gold;
+            border-radius:8px;
+            animation:pop 0.4s;
+        }
+        @keyframes pop{from{transform:scale(0.6);}to{transform:scale(1);}}
+
+        /* Chart buttons */
+        .chart-btn{
+            background:black;color:gold;
+            border:1px solid gold;
+            padding:6px 12px;
+            margin:6px;
+            cursor:pointer;
+            border-radius:6px;
+        }
+        .chart-btn:hover{
+            background:gold;color:black;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="sidebar">
+    <h1>GOLD EXCHANGE</h1>
+
+    <button id="navLive" class="nav-btn" onclick="show('live')">Live Price</button>
+    <button id="navBuy" class="nav-btn" onclick="show('buy')">Buy Gold</button>
+    <button id="navSell" class="nav-btn" onclick="show('sell')">Sell Gold</button>
+    <button id="navWallet" class="nav-btn" onclick="show('wallet')">Wallet</button>
+    <button id="navStore" class="nav-btn" onclick="show('store')">Store</button>
+    <button id="navCart" class="nav-btn" onclick="show('cart')">Cart</button>
+    <button id="navHistory" class="nav-btn" onclick="show('history')">History</button>
+    <button id="navCharts" class="nav-btn" onclick="show('charts')">Price Charts</button>
+</div>
+
+<div id="main">
+
+    <!-- Live -->
+    <section id="live" class="active">
+        <div class="hero">
+            <h1>Live Gold Price</h1>
+            <h2 id="liveRate">₹ 6000 / gram</h2>
+        </div>
+    </section>
+
+    <!-- Buy -->
+    <section id="buy">
+        <div class="hero">
+            <h2>Buy Gold</h2>
+            <input type="number" id="buyGrams" placeholder="Enter grams">
+            <button id="confirmBuyGold" onclick="buyGold()" class="action">Confirm Buy</button>
+        </div>
+    </section>
+
+    <!-- Sell -->
+    <section id="sell">
+        <div class="hero">
+            <h2>Sell Gold</h2>
+            <input type="number" id="sellGrams" placeholder="Enter grams">
+            <button id="confirmSellGold" onclick="sellGold()" class="action">Confirm Sell</button>
+        </div>
+    </section>
+
+    <!-- Wallet -->
+    <section id="wallet">
+        <div class="hero">
+            <h2>Wallet</h2>
+            <p>Balance: ₹ <span id="walletBalance">0</span></p>
+            <p>Gold Holdings: <span id="goldHoldings">0</span> g</p>
+        </div>
+    </section>
+
+    <!-- Store -->
+    <section id="store">
+        <div class="hero">
+            <h2>Featured Products</h2>
+
+            <div class="product-card">
+                <img src="images/gold coins.jpg">
+                <h3>Gold Coin</h3>
+                <button id="confirmAddCoin" onclick="addToCart(1,'Gold Coin')" class="action">Add</button>
+            </div>
+
+            <div class="product-card">
+                <img src="images/gold bar.jpg">
+                <h3>5g Gold Bar</h3>
+                <button id="confirmAddBar" onclick="addToCart(5,'Gold Bar')" class="action">Add</button>
+            </div>
+
+            <div class="product-card">
+                <img src="images/necklace.jpg">
+                <h3>Necklace</h3>
+                <button id="confirmAddNecklace" onclick="addToCart(0,'Necklace')" class="action">Add</button>
+            </div>
+
+            <div class="product-card">
+                <img src="images/jewlery.jpg">
+                <h3>Jewelry Set</h3>
+                <button id="confirmAddSet" onclick="addToCart(0,'Jewelry Set')" class="action">Add</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Cart -->
+    <section id="cart">
+        <div class="hero">
+            <h2>Your Cart</h2>
+            <table id="cartTable">
+                <tr><th>Item</th><th>Price</th></tr>
+            </table>
+            <button id="confirmCheckout" class="action" onclick="checkout()">Confirm Checkout</button>
+            <button id="confirmDownloadPDF" class="action" onclick="downloadPDF()">Download PDF</button>
+        </div>
+    </section>
+
+    <!-- History -->
+    <section id="history">
+        <div class="hero">
+            <h2>Transaction History</h2>
+            <table id="historyTable">
+                <tr><th>Type</th><th>Details</th><th>Amount</th></tr>
+            </table>
+        </div>
+    </section>
+
+    <!-- Charts -->
+    <section id="charts">
+        <div class="hero">
+            <h2>Gold Price Chart</h2>
+
+            <div>
+                <button id="btn1M" class="chart-btn" onclick="loadChart('1M')">1M</button>
+                <button id="btn6M" class="chart-btn" onclick="loadChart('6M')">6M</button>
+                <button id="btn1Y" class="chart-btn" onclick="loadChart('1Y')">1Y</button>
+            </div>
+
+            <canvas id="goldChart" height="200"></canvas>
+        </div>
+    </section>
+
+</div>
+
+<div id="successScreen"></div>
+
+<script>
+let rate=6000;
+let wallet=0;
+let gold=0;
+let cart=[];
+
+function show(pg){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(pg).classList.add("active");
+}
+
+function success(state){
+    successScreen.innerText=state;
+    successScreen.dataset.state=state;
+    successScreen.style.display="block";
+    setTimeout(()=>successScreen.style.display="none",2000);
+}
+
+function updateRate(){
+    rate += Math.floor(Math.random()*200 - 100);
+    if(rate<5500) rate = 5500;
+    liveRate.innerText="₹ "+rate+" / gram";
+}
+setInterval(updateRate,3000);
+
+function updateUI(){
+    walletBalance.innerText = wallet;
+    goldHoldings.innerText = gold;
+}
+
+function buyGold(){
+    let g=parseFloat(buyGrams.value);
+    if(!g)return;
+    let cost=g*rate;
+    gold+=g;
+    wallet-=cost;
+    updateUI();
+    historyTable.innerHTML+=`<tr><td>BUY</td><td>${g}g</td><td>₹${cost}</td></tr>`;
+    success("GOLD_BOUGHT");
+}
+
+function sellGold(){
+    let g=parseFloat(sellGrams.value);
+    if(!g || g>gold)return;
+    let amt=g*rate;
+    gold-=g;
+    wallet+=amt;
+    updateUI();
+    historyTable.innerHTML+=`<tr><td>SELL</td><td>${g}g</td><td>₹${amt}</td></tr>`;
+    success("GOLD_SOLD");
+}
+
+function addToCart(g,item){
+    let price=item==="Necklace"?150000:
+               item==="Jewelry Set"?200000:
+               g*rate;
+    cart.push({item,price});
+    cartTable.innerHTML+=`<tr><td>${item}</td><td>₹${price}</td></tr>`;
+    success("ITEM_ADDED");
+}
+
+function checkout(){
+    let total=cart.reduce((t,i)=>t+i.price,0);
+    wallet-=total;
+    updateUI();
+    historyTable.innerHTML+=`<tr><td>CHECKOUT</td><td>Store</td><td>₹${total}</td></tr>`;
+    cart=[];
+    cartTable.innerHTML="<tr><th>Item</th><th>Price</th></tr>";
+    success("CHECKOUT_SUCCESS");
+}
+
+function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.text("Gold Purchase Receipt",10,10);
+
+    let y=20;
+    cartTable.querySelectorAll("tr").forEach(tr=>{
+        doc.text(tr.innerText,10,y);
+        y+=10;
+    });
+
+    doc.save("gold-receipt.pdf");
+    success("PDF_DOWNLOADED");
+}
+
+let chart;
+function loadChart(range){
+    let labels = [];
+    let values = [];
+
+    if(range==="1M"){
+        labels = ["Week 1","Week 2","Week 3","Week 4"];
+        values = [5800,5900,6050,6200];
+    }
+    if(range==="6M"){
+        labels = ["Jan","Feb","Mar","Apr","May","Jun"];
+        values = [5600,5700,5900,6000,6100,6300];
+    }
+    if(range==="1Y"){
+        labels = ["Jul","Aug","Sep","Oct","Nov","Dec","Jan"];
+        values = [5200,5400,5800,6000,6100,6200,6300];
+    }
+
+    if(chart) chart.destroy();
+    chart = new Chart(document.getElementById("goldChart"),{
+        type:"line",
+        data:{labels,datasets:[{label:"₹ / gram",data:values,borderColor:"gold",backgroundColor:"rgba(255,215,0,0.2)"}]}
+    });
+}
+loadChart("1M");
+</script>
+
+</body>
+</html>
